@@ -1,5 +1,6 @@
 package az.fitnest.support.controller;
 
+import az.fitnest.support.client.UserServiceGrpcClient;
 import az.fitnest.support.model.entity.BolOdeTerms;
 import az.fitnest.support.repository.BolOdeTermsRepository;
 import az.fitnest.support.service.BolOdeTermsService;
@@ -29,7 +30,10 @@ class BolOdeTermsControllerTest {
     private static final String ADMIN_URL = "/api/v1/admin/support/content/bol-ode-terms";
 
     private final BolOdeTermsRepository repository = mock(BolOdeTermsRepository.class);
-    private final BolOdeTermsService service = new BolOdeTermsService(repository, JsonMapper.builder().build());
+    private final UserServiceGrpcClient userClient = mock(UserServiceGrpcClient.class);
+    private final BolOdeTermsService service =
+            new BolOdeTermsService(repository, JsonMapper.builder().build(), userClient);
+    private static final UsernamePasswordAuthenticationToken USER = new UsernamePasswordAuthenticationToken(7L, null);
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(
             new BolOdeTermsController(service), new BolOdeTermsAdminController(service)).build();
     private String seed;
@@ -43,10 +47,11 @@ class BolOdeTermsControllerTest {
     }
 
     @Test
-    void returnsAllSectionsInOrderWithCacheHeaders() throws Exception {
-        mvc.perform(get(PUBLIC_URL))
+    void returnsAllSectionsInOrderWithPrivateCacheHeaders() throws Exception {
+        mvc.perform(get(PUBLIC_URL).principal(USER).header("Accept-Language", "az"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "max-age=300, public, stale-while-revalidate=300"))
+                .andExpect(header().string("Cache-Control", "max-age=300, private"))
+                .andExpect(header().string("Vary", "Accept-Language"))
                 .andExpect(header().exists("ETag"))
                 .andExpect(jsonPath("$.sections.length()").value(5))
                 .andExpect(jsonPath("$.sections[0].heading").value("Şərtlər"))
@@ -56,19 +61,40 @@ class BolOdeTermsControllerTest {
     }
 
     @Test
-    void matchingEtagGives304AndUntranslatedLanguageFallsBack() throws Exception {
-        String etag = mvc.perform(get(PUBLIC_URL).param("lang", "RU"))
+    void supportedHeaderWinsWithoutLookingUpTheUser() throws Exception {
+        mvc.perform(get(PUBLIC_URL).principal(USER).header("Accept-Language", "ru-RU,ru;q=0.9"))
+                .andExpect(status().isOk());
+
+        verify(repository).findByLanguage("ru");
+        verifyNoInteractions(userClient);
+    }
+
+    @Test
+    void unsupportedHeaderUsesTheUsersSavedLanguage() throws Exception {
+        when(userClient.getUserLanguage(7L)).thenReturn("EN");
+
+        mvc.perform(get(PUBLIC_URL).principal(USER).header("Accept-Language", "tr"))
+                .andExpect(status().isOk());
+
+        verify(repository).findByLanguage("en");
+    }
+
+    @Test
+    void failedUserLookupStillServesAzerbaijaniAndHonoursEtag() throws Exception {
+        when(userClient.getUserLanguage(7L))
+                .thenThrow(new io.grpc.StatusRuntimeException(io.grpc.Status.DEADLINE_EXCEEDED));
+        String etag = mvc.perform(get(PUBLIC_URL).principal(USER))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getHeader("ETag");
 
-        mvc.perform(get(PUBLIC_URL).header("If-None-Match", etag))
+        mvc.perform(get(PUBLIC_URL).principal(USER).header("If-None-Match", etag))
                 .andExpect(status().isNotModified());
     }
 
     @Test
     void adminUpdateStoresTheNewText() throws Exception {
         mvc.perform(put(ADMIN_URL)
-                        .principal(new UsernamePasswordAuthenticationToken(7L, null))
+                        .principal(USER)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(seed.replace("50 – 400 AZN", "50 – 500 AZN")))
                 .andExpect(status().isOk());
@@ -81,7 +107,7 @@ class BolOdeTermsControllerTest {
     @Test
     void adminUpdateRejectsBlankItem() throws Exception {
         mvc.perform(put(ADMIN_URL)
-                        .principal(new UsernamePasswordAuthenticationToken(7L, null))
+                        .principal(USER)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"t\",\"sections\":[{\"heading\":\"h\",\"items\":[\" \"]}]}"))
                 .andExpect(status().isBadRequest());

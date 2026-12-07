@@ -1,10 +1,12 @@
 package az.fitnest.support.service;
 
+import az.fitnest.support.client.UserServiceGrpcClient;
 import az.fitnest.support.dto.BolOdeTermsContent;
 import az.fitnest.support.exception.BadRequestException;
 import az.fitnest.support.exception.ResourceNotFoundException;
 import az.fitnest.support.model.entity.BolOdeTerms;
 import az.fitnest.support.repository.BolOdeTermsRepository;
+import io.grpc.StatusRuntimeException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -32,14 +34,14 @@ public class BolOdeTermsService {
 
     private final BolOdeTermsRepository repository;
     private final JsonMapper jsonMapper;
+    private final UserServiceGrpcClient userClient;
 
     public record Published(String etag, BolOdeTermsContent content) {
     }
 
-    /** Unknown or not yet translated languages fall back to Azerbaijani. */
-    public Published get(String lang) {
-        String language = normalize(lang);
-        String json = repository.findByLanguage(LANGUAGES.contains(language) ? language : DEFAULT_LANGUAGE)
+    /** A language that is not yet translated falls back to Azerbaijani. */
+    public Published get(String acceptLanguage, Long userId) {
+        String json = repository.findByLanguage(resolveLanguage(acceptLanguage, userId))
                 .or(() -> repository.findByLanguage(DEFAULT_LANGUAGE))
                 .map(BolOdeTerms::getContent)
                 .orElseThrow(() -> new ResourceNotFoundException("Böl ödə şərtləri tapılmadı"));
@@ -72,6 +74,23 @@ public class BolOdeTermsService {
         } catch (IOException | DataAccessException e) {
             // Includes the unique violation when another replica seeds first.
             log.warn("Böl ödə terms were not seeded", e);
+        }
+    }
+
+    // Same order as the gym endpoints: request header, then the user's saved language, then AZ.
+    private String resolveLanguage(String acceptLanguage, Long userId) {
+        if (acceptLanguage != null) {
+            String requested = normalize(acceptLanguage.split("[,;-]", 2)[0]);
+            if (LANGUAGES.contains(requested)) {
+                return requested;
+            }
+        }
+        try {
+            String saved = normalize(userClient.getUserLanguage(userId));
+            return LANGUAGES.contains(saved) ? saved : DEFAULT_LANGUAGE;
+        } catch (StatusRuntimeException e) {
+            log.warn("User language lookup failed for user {}: {}", userId, e.getStatus().getCode());
+            return DEFAULT_LANGUAGE;
         }
     }
 
