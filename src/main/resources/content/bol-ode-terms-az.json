@@ -1,0 +1,56 @@
+{
+  "title": "Birbank — İndi al, sonra ödə",
+  "sections": [
+    {
+      "heading": "Şərtlər",
+      "subtitle": null,
+      "items": [
+        "Limit: 50 – 400 AZN, hər müştəri üçün fərdi müəyyən olunur",
+        "Ödəniş: 2 ay ərzində 4 bərabər hissə",
+        "Ödəniş qrafikinə əməl etsən, faiz və komissiya yoxdur",
+        "Kartında pul olması tələb olunmur"
+      ]
+    },
+    {
+      "heading": "Kimlər müraciət edə bilər?",
+      "subtitle": null,
+      "items": [
+        "18–67 yaş",
+        "Rəsmi gəlir",
+        "Son iş yerində ən azı 3 ay staj (pensiyaçılar üçün staj tələbi yoxdur)",
+        "FİN kod və Birbank-da qeydiyyatlı mobil nömrə"
+      ]
+    },
+    {
+      "heading": "Müraciət necə işləyir?",
+      "subtitle": "FitNest tətbiqində",
+      "items": [
+        "Abunəlik adı, müddəti və yekun məbləğ seçimindən avtomatik götürülür",
+        "Yekun məbləğ FitCoin və promo kod tətbiq edildikdən sonrakı məbləğdir",
+        "Məlumatlarının Birbank-a ötürülməsinə və MyGov portalında şəxsi məlumatlarının istifadəsinə razılıq məcburidir",
+        "Eyni anda yalnız 1 aktiv müraciətin ola bilər",
+        "Statuslar: Baxılır · Təsdiqləndi (abunəlik aktivləşdirilir) · İmtina olundu (səbəbi göstərilir) · Ləğv olundu",
+        "Nəticə gələnədək (\"Baxılır\" daxil olmaqla) müraciətini ləğv edə bilərsən",
+        "Ləğv və ya imtinadan sonra yenidən müraciət edə bilərsən"
+      ]
+    },
+    {
+      "heading": "Müraciət niyə təsdiqlənməyə bilər?",
+      "subtitle": null,
+      "items": [
+        "Məlumatlar uyğun gəlmədikdə",
+        "Birbank-ın daxili qaydalarına görə",
+        "Aktiv borc və ya ödəniş gecikməsi olduqda"
+      ]
+    },
+    {
+      "heading": "Ödəniş",
+      "subtitle": null,
+      "items": [
+        "Ödənişlər avtomatik silinmir — hər hissəni özün ödəyirsən",
+        "Ödəmə yolları: Birbank tətbiqi, m10, birbank.az, MilliÖn terminalları",
+        "Borc məlumatların Birbank tətbiqində şəxsi kabinetdə görünür"
+      ]
+    }
+  ]
+}
