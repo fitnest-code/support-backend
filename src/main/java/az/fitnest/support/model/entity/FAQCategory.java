@@ -1,9 +1,11 @@
 package az.fitnest.support.model.entity;
 
+import az.fitnest.support.landing.LandingChangeListener;
 import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
+@EntityListeners(LandingChangeListener.class)
 @Table(name = "faq_categories")
 @Getter
 @Setter

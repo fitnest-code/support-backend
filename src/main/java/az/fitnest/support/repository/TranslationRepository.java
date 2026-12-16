@@ -10,4 +10,6 @@ package az.fitnest.support.repository;
 
      Optional<Translation> findByEntityTypeAndEntityIdAndLanguageCodeAndFieldName(
              String entityType, String entityId, String languageCode, String fieldName);
- }
+
+    java.util.List<Translation> findByEntityTypeInAndLanguageCode(java.util.Collection<String> entityTypes, String languageCode);
+}
