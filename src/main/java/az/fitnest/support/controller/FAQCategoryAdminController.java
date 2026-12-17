@@ -11,9 +11,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
@@ -41,6 +43,12 @@ public class FAQCategoryAdminController {
     @PutMapping("/{id}")
     public ResponseEntity<FAQCategoryDto> updateCategory(@PathVariable Long id, @Valid @RequestBody FAQCategoryRequest request) {
         return ResponseEntity.ok(categoryService.updateCategory(id, request));
+    }
+
+    @Operation(summary = "Kateqoriyanın şəklini yükləyin", description = "PNG, JPEG, WebP və ya AVIF, maksimum 5 MB.")
+    @PutMapping(path = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<FAQCategoryDto> updateImage(@PathVariable Long id, @RequestParam("image") MultipartFile image) {
+        return ResponseEntity.ok(categoryService.updateImage(id, image));
     }
 
     @Operation(summary = "Kateqoriyanı silin")

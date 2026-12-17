@@ -3,6 +3,7 @@ package az.fitnest.support.service.impl;
 import az.fitnest.support.dto.FAQDto;
 import az.fitnest.support.dto.FAQRequest;
 import az.fitnest.support.dto.PaginatedResponse;
+import az.fitnest.support.mapper.FAQCategoryMapper;
 import az.fitnest.support.mapper.FAQMapper;
 import az.fitnest.support.model.entity.SupportFAQ;
 import az.fitnest.support.exception.ResourceNotFoundException;
@@ -120,10 +121,7 @@ public class FAQServiceImpl implements FAQService {
             if (localizedCategoryName == null || localizedCategoryName.isBlank()) {
                 localizedCategoryName = faq.getCategory().getName();
             }
-            categoryDto = FAQCategoryDto.builder()
-                    .id(faq.getCategory().getId())
-                    .name(localizedCategoryName)
-                    .build();
+            categoryDto = FAQCategoryMapper.toDto(faq.getCategory(), localizedCategoryName);
         }
 
         return FAQDto.builder()

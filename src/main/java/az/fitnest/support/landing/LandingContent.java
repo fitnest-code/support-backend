@@ -11,7 +11,7 @@ public final class LandingContent {
     public record Contact(String email, String phone) {
     }
 
-    public record Category(Long id, String name) {
+    public record Category(Long id, String name, String imageUrl) {
     }
 
     public record Faq(Long id, String question, String answer, Category category) {

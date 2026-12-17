@@ -11,6 +11,7 @@ import az.fitnest.support.repository.FAQCategoryRepository;
 import az.fitnest.support.repository.SupportFAQRepository;
 import az.fitnest.support.repository.TranslationRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -35,6 +36,12 @@ class LandingContentService {
         return cache.get("faqs-" + language, () -> loadFaqs(language));
     }
 
+    /** Only pictures of categories: without the check any stored file could be read by guessing its number. */
+    boolean isPublicImage(String fileId) {
+        String url = FAQCategory.IMAGE_PATH + fileId;
+        return faqs(LandingLanguage.AZ).categories().stream().anyMatch(category -> url.equals(category.imageUrl()));
+    }
+
     Contact contact() {
         return cache.get("contact", () -> contacts.findSingleton()
                 .map(row -> new Contact(only(EMAIL, row.getEmail()), only(PHONE, row.getMobileNumber())))
@@ -54,11 +61,11 @@ class LandingContentService {
                 text(translated, "SUPPORT_FAQ", faq.getId(), "question", faq.getQuestion()),
                 text(translated, "SUPPORT_FAQ", faq.getId(), "answer", faq.getAnswer()),
                 faq.getCategory() == null ? null : category(faq.getCategory(), translated))).toList();
-        return new Faqs(items, categories.findAll().stream().map(row -> category(row, translated)).toList());
+        return new Faqs(items, categories.findAll(Sort.by("id")).stream().map(row -> category(row, translated)).toList());
     }
 
     private static Category category(FAQCategory row, Map<String, String> translated) {
-        return new Category(row.getId(), text(translated, "FAQ_CATEGORY", row.getId(), "name", row.getName()));
+        return new Category(row.getId(), text(translated, "FAQ_CATEGORY", row.getId(), "name", row.getName()), row.imageUrl());
     }
 
     private static String text(Map<String, String> translated, String type, Long id, String field, String azerbaijani) {
