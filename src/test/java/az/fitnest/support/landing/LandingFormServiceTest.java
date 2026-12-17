@@ -9,11 +9,17 @@ import az.fitnest.support.repository.BmiLeadRepository;
 import az.fitnest.support.repository.LandingContactMessageRepository;
 import az.fitnest.support.repository.PartnerLeadRepository;
 import az.fitnest.support.service.SupportNotificationMailer;
+import jakarta.validation.Validation;
+import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -38,6 +44,20 @@ class LandingFormServiceTest {
         assertEquals("Ay nur b", saved.getValue().getName());
         assertEquals("a@b.az", saved.getValue().getEmail());
         assertEquals("Salam\nsual < 5", saved.getValue().getMessage());
+    }
+
+    @Test
+    void takesOnlyTheTopicsOfTheWebsite() {
+        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+            for (String topic : List.of("question", "support", "partnership", "complaint", "suggestion", "other")) {
+                assertTrue(factory.getValidator().validate(message(topic)).isEmpty(), topic);
+            }
+            assertFalse(factory.getValidator().validate(message("praise")).isEmpty());
+        }
+    }
+
+    private static ContactMessage message(String topic) {
+        return new ContactMessage("Aynur", "a@b.az", topic, "Salam");
     }
 
     @Test

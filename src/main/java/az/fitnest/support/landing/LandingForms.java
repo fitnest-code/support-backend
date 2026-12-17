@@ -24,7 +24,7 @@ public final class LandingForms {
     public record ContactMessage(
             @NotBlank @Size(min = 2, max = 80) String name,
             @NotBlank @Email @Size(max = 120) String email,
-            @NotNull @Pattern(regexp = "question|support|partnership|other") String topic,
+            @NotNull @Pattern(regexp = "question|support|partnership|complaint|suggestion|other") String topic,
             @NotBlank @Size(min = 2, max = 2000) String message
     ) {
     }
