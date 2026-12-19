@@ -31,6 +31,12 @@ public class GlobalExceptionHandler {
         this.messageSource = messageSource;
     }
 
+    /** The picture is larger than the limit, or the upload is broken. */
+    @ExceptionHandler(org.springframework.web.multipart.MultipartException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMultipartException(WebRequest request) {
+        return handleBaseException(new BadRequestException("error.image_invalid"), request);
+    }
+
     @ExceptionHandler(BaseException.class)
     public ResponseEntity<ApiResponse<Void>> handleBaseException(BaseException exception, WebRequest request) {
         log.error("BaseException: {}", exception.getMessage(), exception);

@@ -31,8 +31,9 @@ public class FAQAdminController {
     public ResponseEntity<PaginatedResponse<FAQDto>> getAllFAQs(
             @Parameter(description = "Səhifə indeksi (1-dən başlayaraq)") @RequestParam(defaultValue = "1") int page,
             @Parameter(description = "Hər səhifədəki elementlərin sayı") @RequestParam(defaultValue = "10") int size,
-            @Parameter(description = "FAQ kateqoriyasının ID-si") @RequestParam(required = false) Long categoryId) {
-        return ResponseEntity.ok(faqService.getAllFAQs(page, size, categoryId));
+            @Parameter(description = "FAQ kateqoriyasının ID-si") @RequestParam(required = false) Long categoryId,
+            @Parameter(description = "Sual və ya cavab üzrə axtarış (böyük/kiçik hərf və ə/ı/ö/ü/ş/ç/ğ fərqi nəzərə alınmır)") @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(faqService.getAllFAQs(page, size, categoryId, search));
     }
 
     @Operation(summary = "FAQ yaradın", description = "Yeni FAQ yaradır. ADMIN rolu tələb olunur.")

@@ -19,6 +19,10 @@ spring:
   threads:
     virtual:
       enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   application:
     name: support-backend   # ✅ Changed from support-service
   main:
@@ -58,7 +62,7 @@ spring:
     open-in-view: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+        dialect: az.fitnest.support.configuration.TimestamptzDialect
         format_sql: false
         jdbc:
           batch_size: 50
@@ -192,6 +196,9 @@ grpc:
     # ✅ Updated gRPC client from user-service to user-backend
     user-backend:
       address: ${USER_BACKEND_GRPC_ADDRESS:dns:///user-backend:9090}
+      negotiation-type: plaintext
+    storage-backend:
+      address: ${STORAGE_GRPC_ADDRESS:dns:///storage-backend:9090}
       negotiation-type: plaintext
 
 logging:

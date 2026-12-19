@@ -5,5 +5,6 @@ import lombok.Builder;
 @Builder
 public record FAQCategoryDto(
     Long id,
-    String name
+    String name,
+    String imageUrl
 ) {}

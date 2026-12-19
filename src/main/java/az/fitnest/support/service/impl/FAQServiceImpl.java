@@ -3,6 +3,7 @@ package az.fitnest.support.service.impl;
 import az.fitnest.support.dto.FAQDto;
 import az.fitnest.support.dto.FAQRequest;
 import az.fitnest.support.dto.PaginatedResponse;
+import az.fitnest.support.mapper.FAQCategoryMapper;
 import az.fitnest.support.mapper.FAQMapper;
 import az.fitnest.support.model.entity.SupportFAQ;
 import az.fitnest.support.exception.ResourceNotFoundException;
@@ -40,9 +41,17 @@ public class FAQServiceImpl implements FAQService {
 
     @Override
     public PaginatedResponse<FAQDto> getAllFAQs(int page, int size, Long categoryId) {
+        return getAllFAQs(page, size, categoryId, null);
+    }
+
+    @Override
+    public PaginatedResponse<FAQDto> getAllFAQs(int page, int size, Long categoryId, String search) {
         String language = resolveUserLanguage();
         PageRequest pageable = PageRequest.of(Math.max(0, page - 1), size);
-        Page<SupportFAQ> faqPage = faqRepository.findAllWithCategory(categoryId, pageable);
+        String pattern = az.fitnest.support.util.SearchText.likePattern(search);
+        Page<SupportFAQ> faqPage = pattern == null
+                ? faqRepository.findAllWithCategory(categoryId, pageable)
+                : faqRepository.search(categoryId, pattern, "AZ".equals(language) ? "-" : language, pageable);
         List<FAQDto> items = faqPage.getContent().stream()
                 .map(faq -> mapToDto(faq, language))
                 .collect(Collectors.toList());
@@ -120,10 +129,7 @@ public class FAQServiceImpl implements FAQService {
             if (localizedCategoryName == null || localizedCategoryName.isBlank()) {
                 localizedCategoryName = faq.getCategory().getName();
             }
-            categoryDto = FAQCategoryDto.builder()
-                    .id(faq.getCategory().getId())
-                    .name(localizedCategoryName)
-                    .build();
+            categoryDto = FAQCategoryMapper.toDto(faq.getCategory(), localizedCategoryName);
         }
 
         return FAQDto.builder()

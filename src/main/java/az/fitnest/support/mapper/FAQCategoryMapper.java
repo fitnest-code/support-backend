@@ -7,10 +7,14 @@ public final class FAQCategoryMapper {
     private FAQCategoryMapper() {}
 
     public static FAQCategoryDto toDto(FAQCategory category) {
-        if (category == null) return null;
+        return category == null ? null : toDto(category, category.getName());
+    }
+
+    public static FAQCategoryDto toDto(FAQCategory category, String name) {
         return FAQCategoryDto.builder()
                 .id(category.getId())
-                .name(category.getName())
+                .name(name)
+                .imageUrl(category.imageUrl())
                 .build();
     }
 }
