@@ -41,9 +41,17 @@ public class FAQServiceImpl implements FAQService {
 
     @Override
     public PaginatedResponse<FAQDto> getAllFAQs(int page, int size, Long categoryId) {
+        return getAllFAQs(page, size, categoryId, null);
+    }
+
+    @Override
+    public PaginatedResponse<FAQDto> getAllFAQs(int page, int size, Long categoryId, String search) {
         String language = resolveUserLanguage();
         PageRequest pageable = PageRequest.of(Math.max(0, page - 1), size);
-        Page<SupportFAQ> faqPage = faqRepository.findAllWithCategory(categoryId, pageable);
+        String pattern = az.fitnest.support.util.SearchText.likePattern(search);
+        Page<SupportFAQ> faqPage = pattern == null
+                ? faqRepository.findAllWithCategory(categoryId, pageable)
+                : faqRepository.search(categoryId, pattern, "AZ".equals(language) ? "-" : language, pageable);
         List<FAQDto> items = faqPage.getContent().stream()
                 .map(faq -> mapToDto(faq, language))
                 .collect(Collectors.toList());

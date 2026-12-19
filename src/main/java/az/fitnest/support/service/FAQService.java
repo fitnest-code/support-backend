@@ -13,6 +13,8 @@ public interface FAQService {
 
     PaginatedResponse<FAQDto> getAllFAQs(int page, int size, Long categoryId);
 
+    PaginatedResponse<FAQDto> getAllFAQs(int page, int size, Long categoryId, String search);
+
     FAQDto getFAQById(Long id);
 
     FAQDto createFAQ(FAQRequest request);
