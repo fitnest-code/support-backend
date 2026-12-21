@@ -1,5 +1,6 @@
 package az.fitnest.support.controller;
 
+import az.fitnest.support.dto.AdminPartnerLeadDetailResponse;
 import az.fitnest.support.dto.AdminPartnerLeadFilterOptionsResponse;
 import az.fitnest.support.dto.AdminPartnerLeadPageResponse;
 import az.fitnest.support.dto.AdminPartnerLeadResponse;
@@ -12,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -51,12 +53,19 @@ public class AdminPartnerLeadController {
         return ResponseEntity.ok(partnerLeadService.filterOptions());
     }
 
+    @Operation(summary = "Partner application with its history")
+    @GetMapping("/{id}")
+    public ResponseEntity<AdminPartnerLeadDetailResponse> detail(@PathVariable long id) {
+        return ResponseEntity.ok(partnerLeadService.detail(id));
+    }
+
     @Operation(summary = "Update partner application")
     @PatchMapping("/{id}")
     public ResponseEntity<AdminPartnerLeadResponse> update(
             @PathVariable long id,
-            @Valid @RequestBody AdminPartnerLeadUpdateRequest request
+            @Valid @RequestBody AdminPartnerLeadUpdateRequest request,
+            @AuthenticationPrincipal Long userId
     ) {
-        return ResponseEntity.ok(partnerLeadService.update(id, request));
+        return ResponseEntity.ok(partnerLeadService.update(id, request, userId));
     }
 }

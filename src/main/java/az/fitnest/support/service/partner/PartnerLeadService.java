@@ -1,5 +1,6 @@
 package az.fitnest.support.service.partner;
 
+import az.fitnest.support.dto.AdminPartnerLeadDetailResponse;
 import az.fitnest.support.dto.AdminPartnerLeadFilterOptionsResponse;
 import az.fitnest.support.dto.AdminPartnerLeadPageResponse;
 import az.fitnest.support.dto.AdminPartnerLeadResponse;
@@ -9,7 +10,9 @@ import az.fitnest.support.exception.BadRequestException;
 import az.fitnest.support.exception.ResourceNotFoundException;
 import az.fitnest.support.exception.TooManyRequestsException;
 import az.fitnest.support.model.entity.PartnerLead;
+import az.fitnest.support.model.entity.PartnerLeadEvent;
 import az.fitnest.support.model.enums.PartnerLeadStatus;
+import az.fitnest.support.repository.PartnerLeadEventRepository;
 import az.fitnest.support.repository.PartnerLeadRepository;
 import az.fitnest.support.repository.PartnerLeadSpecifications;
 import az.fitnest.support.service.SupportNotificationMailer;
@@ -26,6 +29,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
@@ -44,6 +48,7 @@ public class PartnerLeadService {
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@<>]{1,64}@[^\\s@<>]{1,255}$");
 
     private final PartnerLeadRepository repository;
+    private final PartnerLeadEventRepository events;
     private final StringRedisTemplate redisTemplate;
     private final SupportNotificationMailer mailer;
 
@@ -141,14 +146,28 @@ public class PartnerLeadService {
         return new AdminPartnerLeadFilterOptionsResponse(activities, List.copyOf(assignees.values()));
     }
 
+    @Transactional(readOnly = true)
+    public AdminPartnerLeadDetailResponse detail(long id) {
+        PartnerLead lead = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Partner application not found"));
+        List<AdminPartnerLeadDetailResponse.Event> history = new ArrayList<>();
+        for (PartnerLeadEvent e : events.findAllByLeadIdOrderByCreatedAtDescIdDesc(id)) {
+            history.add(new AdminPartnerLeadDetailResponse.Event(e.getType().name(), e.getFromValue(), e.getToValue(), e.getActorUserId(), e.getCreatedAt()));
+        }
+        history.add(new AdminPartnerLeadDetailResponse.Event("CREATED", null, null, null, lead.getCreatedAt()));
+        return new AdminPartnerLeadDetailResponse(toResponse(lead), history);
+    }
+
     @Transactional
-    public AdminPartnerLeadResponse update(long id, AdminPartnerLeadUpdateRequest request) {
+    public AdminPartnerLeadResponse update(long id, AdminPartnerLeadUpdateRequest request, Long actorUserId) {
         PartnerLead lead = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Partner application not found"));
         Instant now = Instant.now();
         boolean touched = false;
+        List<PartnerLeadEvent> changes = new ArrayList<>();
 
         if (request.status() != null && request.status() != lead.getStatus()) {
+            changes.add(event(lead, PartnerLeadEvent.Type.STATUS, lead.getStatus().name(), request.status().name(), actorUserId, now));
             lead.setStatus(request.status());
             if (request.status() != PartnerLeadStatus.NEW && request.status() != PartnerLeadStatus.REJECTED) {
                 lead.setLastContactAt(now);
@@ -157,6 +176,9 @@ public class PartnerLeadService {
         }
 
         if (Boolean.TRUE.equals(request.unassign())) {
+            if (lead.getAssigneeUserId() != null) {
+                changes.add(event(lead, PartnerLeadEvent.Type.ASSIGNEE, lead.getAssigneeName(), null, actorUserId, now));
+            }
             lead.setAssigneeUserId(null);
             lead.setAssigneeName(null);
             touched = true;
@@ -168,9 +190,13 @@ public class PartnerLeadService {
             if (name == null) {
                 throw new BadRequestException("Invalid assignee");
             }
+            if (!request.assigneeUserId().equals(lead.getAssigneeUserId())) {
+                changes.add(event(lead, PartnerLeadEvent.Type.ASSIGNEE, lead.getAssigneeName(), name, actorUserId, now));
+            }
             lead.setAssigneeUserId(request.assigneeUserId());
             lead.setAssigneeName(name);
             if (lead.getStatus() == PartnerLeadStatus.NEW) {
+                changes.add(event(lead, PartnerLeadEvent.Type.STATUS, PartnerLeadStatus.NEW.name(), PartnerLeadStatus.CONTACTED_WAITING.name(), actorUserId, now));
                 lead.setStatus(PartnerLeadStatus.CONTACTED_WAITING);
                 lead.setLastContactAt(now);
             }
@@ -186,7 +212,20 @@ public class PartnerLeadService {
             throw new BadRequestException("No changes");
         }
         lead.setUpdatedAt(now);
-        return toResponse(repository.save(lead));
+        PartnerLead saved = repository.save(lead);
+        events.saveAll(changes);
+        return toResponse(saved);
+    }
+
+    private static PartnerLeadEvent event(PartnerLead lead, PartnerLeadEvent.Type type, String from, String to, Long actorUserId, Instant at) {
+        PartnerLeadEvent e = new PartnerLeadEvent();
+        e.setLeadId(lead.getId());
+        e.setType(type);
+        e.setFromValue(from);
+        e.setToValue(to);
+        e.setActorUserId(actorUserId);
+        e.setCreatedAt(at);
+        return e;
     }
 
     private void enforceIpLimit(String ip) {
