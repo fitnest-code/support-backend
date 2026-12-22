@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/** For every entity the website shows: a save or delete makes {@link LandingCache} read again, but only after the commit. */
+/** For every entity {@link LandingCache} serves: a save or delete makes {@link LandingCache} read again, but only after the commit. */
 @RequiredArgsConstructor
 public class LandingChangeListener {
 

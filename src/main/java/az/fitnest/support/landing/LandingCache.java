@@ -10,7 +10,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 /**
- * Ready answers for the website, kept in memory. {@link #clear()} after a save makes the next visitor get fresh data.
+ * Ready answers for the website and the bank terms screens, kept in memory. {@link #clear()} after a save makes the next visitor get fresh data.
  * One visitor rebuilds an old answer while the others still get it, and a failed rebuild keeps it, so the website
  * stays up when the database is slow or down.
  * shortcut: clear() reaches this pod only, other pods follow within MAX_AGE; send a Redis message when a minute is too long.

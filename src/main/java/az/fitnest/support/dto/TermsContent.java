@@ -9,8 +9,8 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-/** "Birbank terms and rules" screen: the admin request body, the stored JSON and the mobile response. */
-public record BolOdeTermsContent(
+/** A bank's "terms and rules" screen: the admin request body, the stored JSON and the mobile response. */
+public record TermsContent(
         @NotBlank @Size(max = 200) String title,
         @NotEmpty @Size(max = 20) List<@NotNull @Valid Section> sections
 ) {

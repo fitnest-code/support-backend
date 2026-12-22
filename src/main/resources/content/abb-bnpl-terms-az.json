@@ -1,0 +1,48 @@
+{
+  "title": "ABB — İndi al, sonra ödə",
+  "sections": [
+    {
+      "heading": "Şərtlər",
+      "subtitle": null,
+      "items": [
+        "Limit: 100 – 5000 AZN",
+        "Müddət: 24 ayadək",
+        "Müştəri üçün illik faiz yoxdur",
+        "FİFD: min. 0% – maks. 30.23%",
+        "Zaminsiz və girovsuz",
+        "Ödəniş planı: 2 həftədən bir və ya ayda 1 dəfə"
+      ]
+    },
+    {
+      "heading": "Kimlər müraciət edə bilər?",
+      "subtitle": null,
+      "items": [
+        "İstənilən bankdan əməkhaqqı və ya təqaüd alan Azərbaycan Respublikası vətəndaşları",
+        "Aktiv ABB debet kartı istifadəçiləri üçün rəsmi gəlir tələbi yoxdur",
+        "FİN kod və ABB Mobile-da qeydiyyatlı mobil nömrə"
+      ]
+    },
+    {
+      "heading": "Müraciət necə işləyir?",
+      "subtitle": null,
+      "items": [
+        "Yalnız 3, 6 və 12 aylıq paketlər üçün keçərlidir",
+        "Cari abunəliyində giriş qalıbsa, müraciət etmək olmur",
+        "Promo kod və FitCoin tətbiq olunmur, kampaniya qiyməti tətbiq olunur",
+        "Müddəti seç, FİN kodunu və mobil nömrəni daxil et",
+        "Sorğunu ABB Mobile-da təsdiqlə və sənədləri SİMA ilə imzala",
+        "Sorğu təxminən 15–20 dəqiqə ərzində təsdiqlənməsə, müddəti bitir — yeni sorğu göndərə bilərsən",
+        "ABB təsdiqlədikdən sonra abunəliyin aktivləşir",
+        "Abunəlik avtomatik yenilənmir"
+      ]
+    },
+    {
+      "heading": "Ödəniş",
+      "subtitle": null,
+      "items": [
+        "Bank məbləği birbaşa FitNest-ə köçürür",
+        "Hissələri seçdiyin plana uyğun olaraq banka ödəyirsən"
+      ]
+    }
+  ]
+}
